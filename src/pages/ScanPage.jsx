@@ -9,6 +9,8 @@ import {
   Flag,
   ShieldAlert,
   ExternalLink,
+  ScanFace,
+  Link2,
 } from 'lucide-react';
 import { recordAuditLog, addNotification } from '../utils/storage';
 
@@ -30,6 +32,14 @@ const SCAN_OPTIONS = [
     title: 'Saxta Hesab Tapılması',
     subtitle: 'Adınıza açılmış saxta profillərin axtarışı',
     icon: UserX,
+  },
+  {
+    id: 'sima-face',
+    title: 'SİMA ilə Üz Axtarışı',
+    subtitle: 'Üzünüzü əl ilə yoxlamadan SİMA biometrik bağlantısı ilə avtomatik tapın və analiz edin',
+    icon: ScanFace,
+    isSima: true,
+    simaLink: 'https://sima.az',
   },
 ];
 
@@ -123,7 +133,11 @@ export default function ScanPage({ user, onBackHome }) {
             return (
               <div
                 key={opt.id}
-                className="rounded-[20px] bg-gradient-to-br from-[#14B8A6] to-[#0D9488] p-4 text-white shadow-lg shadow-teal-600/15 flex items-center justify-between gap-3"
+                className={`rounded-[20px] p-4 text-white shadow-lg flex items-center justify-between gap-3 ${
+                  opt.isSima
+                    ? 'bg-gradient-to-br from-[#9333EA] to-[#7E22CE] shadow-purple-600/20'
+                    : 'bg-gradient-to-br from-[#14B8A6] to-[#0D9488] shadow-teal-600/15'
+                }`}
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="p-3 rounded-2xl bg-white/15 shrink-0">
@@ -133,9 +147,25 @@ export default function ScanPage({ user, onBackHome }) {
                     <h2 className="text-sm font-extrabold leading-snug">
                       {opt.title}
                     </h2>
-                    <p className="text-[11px] text-teal-100 mt-0.5 leading-snug">
+                    <p
+                      className={`text-[11px] mt-0.5 leading-snug ${
+                        opt.isSima ? 'text-purple-100' : 'text-teal-100'
+                      }`}
+                    >
                       {opt.subtitle}
                     </p>
+                    {opt.isSima && (
+                      <a
+                        href={opt.simaLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-1.5 inline-flex items-center gap-1 text-[10px] font-bold bg-white/20 hover:bg-white/30 px-2.5 py-1 rounded-full transition"
+                      >
+                        <Link2 className="w-3 h-3" />
+                        <span>SİMA Biometrik Bağlantısı</span>
+                        <ExternalLink className="w-2.5 h-2.5" />
+                      </a>
+                    )}
                   </div>
                 </div>
                 <button
@@ -161,10 +191,14 @@ export default function ScanPage({ user, onBackHome }) {
             <Radar className="w-12 h-12 text-[#0D9488] relative z-10" />
           </div>
           <h2 className="text-base font-extrabold text-slate-900">
-            Axtarış edilir...
+            {activeScan?.isSima
+              ? 'SİMA biometrik məlumatları ilə axtarış edilir...'
+              : 'Axtarış edilir...'}
           </h2>
           <p className="text-xs text-slate-500 mt-1">
-            {activeScan?.title} üzrə açıq mənbələr yoxlanılır
+            {activeScan?.isSima
+              ? 'Üzünüzü əl ilə yoxlamadan SİMA profili üzrə açıq mənbələr analiz edilir'
+              : `${activeScan?.title} üzrə açıq mənbələr yoxlanılır`}
           </p>
         </div>
       )}
