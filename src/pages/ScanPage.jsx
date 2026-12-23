@@ -95,14 +95,17 @@ export default function ScanPage({ user, onBackHome }) {
       setLinkError('Təhlükəsizlik xəbərdarlığı: Zərərli kod daxil etmək qadağandır!');
       return;
     }
-    if (!sanitized || !/^https?:\/\/.+\..+/i.test(sanitized)) {
-      setLinkError('Zəhmət olmasa düzgün keçid (link) daxil edin (məs: https://instagram.com/p/...)');
+    if (!sanitized || !/.+\..+/.test(sanitized)) {
+      setLinkError('Zəhmət olmasa düzgün keçid (link) daxil edin (məs: https://instagram.com/...)');
       return;
     }
+    const normalizedUrl = /^https?:\/\//i.test(sanitized)
+      ? sanitized
+      : `https://${sanitized}`;
     startScan({
       id: 'ai-link',
       title: 'Link üzrə AI Analiz və Silmə',
-      targetUrl: sanitized,
+      targetUrl: normalizedUrl,
     });
   };
 
@@ -158,6 +161,52 @@ export default function ScanPage({ user, onBackHome }) {
       {/* Step 4.0: Selection */}
       {step === 'select' && (
         <div className="space-y-3.5">
+          {/* Custom Link AI Analysis & Removal (Top / Immediately Visible) */}
+          <form
+            onSubmit={handleCustomLinkScan}
+            className="rounded-[20px] bg-gradient-to-br from-[#9333EA] to-[#7E22CE] p-4 text-white shadow-lg shadow-purple-600/20 space-y-3"
+          >
+            <div className="flex items-center gap-3">
+              <div className="p-3 rounded-2xl bg-white/15 shrink-0">
+                <Sparkles className="w-6 h-6" />
+              </div>
+              <div>
+                <h2 className="text-sm font-extrabold leading-snug">
+                  Link üzrə AI Analiz və Silmə
+                </h2>
+                <p className="text-[11px] text-purple-100 mt-0.5 leading-snug">
+                  Instagram, Facebook və ya digər linki daxil edin — AI baxsın və silsin
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <div className="relative flex-1">
+                <Link2 className="w-4 h-4 text-purple-200 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={customLink}
+                  onChange={(e) => setCustomLink(e.target.value)}
+                  placeholder="https://www.instagram.com/..."
+                  className="w-full pl-9 pr-3 py-2.5 text-xs bg-white/15 placeholder:text-purple-200/80 text-white rounded-xl border border-white/25 focus:bg-white/20 focus:border-white outline-none"
+                />
+              </div>
+              <button
+                type="submit"
+                className="shrink-0 px-4 py-2.5 rounded-xl bg-[#22C55E] hover:bg-emerald-600 text-white font-bold text-xs shadow-md shadow-emerald-900/20 transition cursor-pointer"
+              >
+                AI ilə Skan et
+              </button>
+            </div>
+
+            {linkError && (
+              <div className="flex items-center gap-1.5 text-[11px] font-semibold bg-red-500/25 border border-red-300/40 px-3 py-2 rounded-xl text-white">
+                <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                <span>{linkError}</span>
+              </div>
+            )}
+          </form>
+
           {SCAN_OPTIONS.map((opt) => {
             const Icon = opt.icon;
             return (
@@ -188,52 +237,6 @@ export default function ScanPage({ user, onBackHome }) {
               </div>
             );
           })}
-
-          {/* 4th Option: Custom Link AI Analysis & Removal */}
-          <form
-            onSubmit={handleCustomLinkScan}
-            className="rounded-[20px] bg-gradient-to-br from-[#9333EA] to-[#7E22CE] p-4 text-white shadow-lg shadow-purple-600/20 space-y-3"
-          >
-            <div className="flex items-center gap-3">
-              <div className="p-3 rounded-2xl bg-white/15 shrink-0">
-                <Sparkles className="w-6 h-6" />
-              </div>
-              <div>
-                <h2 className="text-sm font-extrabold leading-snug">
-                  Link üzrə AI Analiz və Silmə
-                </h2>
-                <p className="text-[11px] text-purple-100 mt-0.5 leading-snug">
-                  Şübhəli paylaşımın linkini əlavə edin — AI baxsın, analiz etsin və silsin
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <div className="relative flex-1">
-                <Link2 className="w-4 h-4 text-purple-200 absolute left-3 top-1/2 -translate-y-1/2" />
-                <input
-                  type="url"
-                  value={customLink}
-                  onChange={(e) => setCustomLink(e.target.value)}
-                  placeholder="https://www.instagram.com/p/..."
-                  className="w-full pl-9 pr-3 py-2.5 text-xs bg-white/15 placeholder:text-purple-200/80 text-white rounded-xl border border-white/25 focus:bg-white/20 focus:border-white outline-none"
-                />
-              </div>
-              <button
-                type="submit"
-                className="shrink-0 px-4 py-2.5 rounded-xl bg-[#22C55E] hover:bg-emerald-600 text-white font-bold text-xs shadow-md shadow-emerald-900/20 transition cursor-pointer"
-              >
-                AI ilə Skan et
-              </button>
-            </div>
-
-            {linkError && (
-              <div className="flex items-center gap-1.5 text-[11px] font-semibold bg-red-500/25 border border-red-300/40 px-3 py-2 rounded-xl text-white">
-                <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-                <span>{linkError}</span>
-              </div>
-            )}
-          </form>
         </div>
       )}
 
